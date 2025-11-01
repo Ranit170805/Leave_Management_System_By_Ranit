@@ -1,0 +1,83 @@
+{% extends 'leaves/base.html' %}
+
+{% block title %}Deactivate Employee - Admin Panel{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+    <!-- Header -->
+    <div class="mb-8">
+        <a href="{% url 'manage_users' %}" class="text-blue-600 hover:text-blue-800 mb-4 inline-flex items-center">
+            <i class="fas fa-arrow-left mr-2"></i>Back to User Management
+        </a>
+        <h1 class="text-3xl font-bold text-gray-800 mt-4">
+            <i class="fas fa-user-slash mr-2 text-red-600"></i>Deactivate Employee
+        </h1>
+    </div>
+
+    <!-- Confirmation Card -->
+    <div class="bg-white rounded-lg shadow-md p-8">
+        <div class="text-center mb-6">
+            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-red-100 mb-4">
+                <i class="fas fa-exclamation-triangle text-red-600 text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-900 mb-2">Are you sure?</h2>
+            <p class="text-gray-600">You are about to deactivate the following employee:</p>
+        </div>
+
+        <!-- User Information -->
+        <div class="bg-gray-50 rounded-lg p-6 mb-6">
+            <div class="grid grid-cols-2 gap-4">
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Username</p>
+                    <p class="text-lg font-semibold text-gray-900">{{ delete_user.username }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Full Name</p>
+                    <p class="text-lg font-semibold text-gray-900">{{ delete_user.first_name }} {{ delete_user.last_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Email</p>
+                    <p class="text-lg font-semibold text-gray-900">{{ delete_user.email }}</p>
+                </div>
+                {% if delete_user.position %}
+                <div>
+                    <p class="text-sm font-medium text-gray-500">Position</p>
+                    <p class="text-lg font-semibold text-gray-900">{{ delete_user.position }}</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Warning Message -->
+        <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mb-6">
+            <div class="flex">
+                <div class="flex-shrink-0">
+                    <i class="fas fa-info-circle text-yellow-500"></i>
+                </div>
+                <div class="ml-3">
+                    <h3 class="text-sm font-medium text-yellow-800">What happens when you deactivate this employee?</h3>
+                    <div class="mt-2 text-sm text-yellow-700">
+                        <ul class="list-disc list-inside space-y-1">
+                            <li>The user will no longer be able to log in</li>
+                            <li>All existing leave requests will be preserved</li>
+                            <li>Leave balances will remain in the system</li>
+                            <li>The user account can be reactivated later if needed</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <form method="post" class="flex items-center justify-end space-x-4">
+            {% csrf_token %}
+            <a href="{% url 'manage_users' %}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition font-medium">
+                <i class="fas fa-times mr-2"></i>Cancel
+            </a>
+            <button type="submit" class="px-6 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md transition font-medium">
+                <i class="fas fa-user-slash mr-2"></i>Yes, Deactivate Employee
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}

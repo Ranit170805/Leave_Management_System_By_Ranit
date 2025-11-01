@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Leave Management System{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50">
+    {% if user.is_authenticated %}
+    <!-- Navigation -->
+    <nav class="gradient-bg shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'dashboard' %}" class="text-white text-xl font-bold">
+                        <i class="fas fa-calendar-check mr-2"></i>Leave Management
+                    </a>
+                    
+                    <div class="hidden md:flex ml-10 space-x-4">
+                        <a href="{% url 'dashboard' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-home mr-1"></i>Dashboard
+                        </a>
+                        
+                        {% if user.is_admin or user.is_staff %}
+                        <a href="{% url 'admin_panel' %}" class="bg-yellow-400 text-indigo-900 hover:bg-yellow-300 px-4 py-2 rounded-md text-sm font-bold transition shadow-lg animate-pulse">
+                            <i class="fas fa-th-large mr-1"></i>🎛️ ADMIN PANEL
+                        </a>
+                        <a href="{% url 'admin_leave_requests' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-list mr-1"></i>All Requests
+                        </a>
+                        <a href="{% url 'manage_users' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-users mr-1"></i>Users
+                        </a>
+                        <a href="{% url 'manage_categories' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-cog mr-1"></i>Categories
+                        </a>
+                        <a href="{% url 'reports' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-chart-bar mr-1"></i>Reports
+                        </a>
+                        {% else %}
+                        <a href="{% url 'apply_leave' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-plus mr-1"></i>Apply Leave
+                        </a>
+                        <a href="{% url 'my_leaves' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-history mr-1"></i>My Leaves
+                        </a>
+                        <a href="{% url 'leave_balance' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-wallet mr-1"></i>Balance
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    {% if not user.is_admin and not user.is_staff %}
+                    <a href="{% url 'notifications' %}" class="text-white hover:bg-white hover:bg-opacity-20 px-3 py-2 rounded-full transition relative">
+                        <i class="fas fa-bell"></i>
+                        {% if unread_notifications_count > 0 %}
+                        <span class="absolute top-0 right-0 bg-red-500 text-white text-xs rounded-full px-1">
+                            {{ unread_notifications_count }}
+                        </span>
+                        {% endif %}
+                    </a>
+                    {% endif %}
+                    
+                    <div class="flex items-center space-x-2">
+                        <span class="text-white text-sm">{{ user.first_name }} {{ user.last_name }}</span>
+                        <a href="{% url 'logout' %}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-md text-sm font-medium transition">
+                            <i class="fas fa-sign-out-alt mr-1"></i>Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+    
+    <!-- Messages -->
+    {% if messages %}
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-4">
+        {% for message in messages %}
+        <div class="bg-{{ message.tags }}-100 border border-{{ message.tags }}-400 text-{{ message.tags }}-700 px-4 py-3 rounded relative mb-2" role="alert">
+            <span class="block sm:inline">{{ message }}</span>
+            <button type="button" class="absolute top-0 bottom-0 right-0 px-4 py-3" onclick="this.parentElement.style.display='none';">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {% block content %}{% endblock %}
+    </main>
+    
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <p class="text-center text-sm">© 2024 Leave Management System. All rights reserved.</p>
+        </div>
+    </footer>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

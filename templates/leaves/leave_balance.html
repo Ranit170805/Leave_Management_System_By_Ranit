@@ -1,0 +1,86 @@
+{% extends 'leaves/base.html' %}
+
+{% block title %}Leave Balance - Leave Management System{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <h1 class="text-3xl font-bold text-gray-900">Leave Balance</h1>
+    <p class="text-gray-600 mt-2">View your available leave balance for {{ current_year }}</p>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    {% if balances %}
+        {% for balance in balances %}
+        <div class="bg-white rounded-lg shadow-md p-6 card-hover transition-all duration-300">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">{{ balance.leave_category.name }}</h3>
+                <div class="bg-indigo-100 rounded-full p-2">
+                    <i class="fas fa-calendar-check text-indigo-600"></i>
+                </div>
+            </div>
+            
+            <div class="space-y-3">
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Total Days:</span>
+                    <span class="font-semibold text-gray-900">{{ balance.total_days }}</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Used Days:</span>
+                    <span class="font-semibold text-red-600">{{ balance.used_days }}</span>
+                </div>
+                
+                <div class="flex justify-between items-center">
+                    <span class="text-sm text-gray-600">Remaining:</span>
+                    <span class="font-semibold text-green-600 text-xl">{{ balance.remaining_days }}</span>
+                </div>
+            </div>
+            
+            <div class="mt-4">
+                <div class="flex justify-between text-xs text-gray-500 mb-1">
+                    <span>Used</span>
+                    <span>Available</span>
+                </div>
+                <div class="w-full bg-gray-200 rounded-full h-3">
+                    {% if balance.total_days > 0 %}
+                        {% widthratio balance.used_days balance.total_days 100 as used_percentage %}
+                        <div class="bg-gradient-to-r from-red-500 to-orange-500 h-3 rounded-full transition-all duration-500" style="width: {{ used_percentage }}%"></div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            {% if balance.leave_category.description %}
+            <div class="mt-4 pt-4 border-t border-gray-200">
+                <p class="text-xs text-gray-500">{{ balance.leave_category.description }}</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="col-span-full bg-white rounded-lg shadow-md p-12 text-center">
+        <i class="fas fa-info-circle text-gray-300 text-6xl mb-4"></i>
+        <p class="text-gray-500 text-lg">No leave balance information available</p>
+        <p class="text-gray-400 text-sm mt-2">Please contact your administrator</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Info Box -->
+<div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-6">
+    <h3 class="font-semibold text-blue-900 mb-2 flex items-center">
+        <i class="fas fa-lightbulb mr-2"></i>Leave Balance Information
+    </h3>
+    <ul class="text-sm text-blue-800 space-y-2">
+        <li><i class="fas fa-check mr-2"></i>Leave balance is calculated for the current year ({{ current_year }})</li>
+        <li><i class="fas fa-check mr-2"></i>Used days are updated when your leave request is approved</li>
+        <li><i class="fas fa-check mr-2"></i>Make sure you have sufficient balance before applying for leave</li>
+        <li><i class="fas fa-check mr-2"></i>Contact HR/Admin if you have any questions about your leave balance</li>
+    </ul>
+</div>
+
+<div class="mt-6 text-center">
+    <a href="{% url 'apply_leave' %}" class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-md font-medium transition">
+        <i class="fas fa-plus mr-2"></i>Apply for Leave
+    </a>
+</div>
+{% endblock %}

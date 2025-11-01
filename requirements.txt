@@ -1,0 +1,16 @@
+Django>=4.2,<5.0
+pillow>=10.0.0
+
+# Security
+argon2-cffi>=21.3.0      # Strong password hashing
+django-axes>=5.40.0       # Login attempt protection (optional)
+
+# Production Server (for deployment)
+gunicorn>=21.2.0          # WSGI server
+whitenoise>=6.5.0         # Static file serving
+
+# Database (for production)
+psycopg2-binary>=2.9.7    # PostgreSQL adapter (optional)
+
+# Monitoring (optional)
+sentry-sdk>=1.29.0        # Error tracking

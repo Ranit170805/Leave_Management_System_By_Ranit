@@ -1,0 +1,187 @@
+{% extends 'leaves/base.html' %}
+
+{% block title %}Employee Details - {{ view_user.username }}{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <a href="{% url 'manage_users' %}" class="text-blue-600 hover:text-blue-800 mb-4 inline-flex items-center">
+            <i class="fas fa-arrow-left mr-2"></i>Back to User Management
+        </a>
+        <div class="flex items-center justify-between mt-4">
+            <h1 class="text-3xl font-bold text-gray-800">
+                <i class="fas fa-user mr-2"></i>Employee Profile
+            </h1>
+            <div class="flex space-x-2">
+                <a href="{% url 'edit_user' view_user.pk %}" class="px-4 py-2 bg-yellow-600 hover:bg-yellow-700 text-white rounded-md transition font-medium">
+                    <i class="fas fa-edit mr-2"></i>Edit User
+                </a>
+                {% if view_user.is_active %}
+                <a href="{% url 'delete_user' view_user.pk %}" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md transition font-medium">
+                    <i class="fas fa-user-slash mr-2"></i>Deactivate
+                </a>
+                {% else %}
+                <a href="{% url 'activate_user' view_user.pk %}" class="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-md transition font-medium">
+                    <i class="fas fa-user-check mr-2"></i>Activate
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- User Information Card -->
+        <div class="lg:col-span-1">
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <!-- Avatar -->
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center h-24 w-24 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 text-white text-3xl font-bold mb-4">
+                        {{ view_user.first_name.0|upper }}{{ view_user.last_name.0|upper }}
+                    </div>
+                    <h2 class="text-xl font-bold text-gray-900">{{ view_user.first_name }} {{ view_user.last_name }}</h2>
+                    <p class="text-gray-600">@{{ view_user.username }}</p>
+                </div>
+
+                <!-- Status Badges -->
+                <div class="space-y-2 mb-6">
+                    {% if view_user.position %}
+                    <span class="block text-center px-3 py-2 rounded-full bg-blue-100 text-blue-800 font-semibold">
+                        <i class="fas fa-briefcase mr-1"></i>{{ view_user.position }}
+                    </span>
+                    {% endif %}
+
+                    {% if view_user.is_superuser or view_user.is_staff or view_user.is_admin %}
+                    <span class="block text-center px-3 py-2 rounded-full bg-yellow-100 text-yellow-800 font-semibold">
+                        <i class="fas fa-crown mr-1"></i>Administrator
+                    </span>
+                    {% endif %}
+
+                    {% if view_user.is_active %}
+                    <span class="block text-center px-3 py-2 rounded-full bg-green-100 text-green-800 font-semibold">
+                        <i class="fas fa-check-circle mr-1"></i>Active
+                    </span>
+                    {% else %}
+                    <span class="block text-center px-3 py-2 rounded-full bg-red-100 text-red-800 font-semibold">
+                        <i class="fas fa-times-circle mr-1"></i>Inactive
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Contact Information -->
+                <div class="space-y-4 border-t pt-4">
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Email</p>
+                        <p class="font-medium text-gray-900">{{ view_user.email }}</p>
+                    </div>
+                    {% if view_user.phone_number %}
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Phone</p>
+                        <p class="font-medium text-gray-900">{{ view_user.phone_number }}</p>
+                    </div>
+                    {% endif %}
+                    {% if view_user.department %}
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Department</p>
+                        <p class="font-medium text-gray-900">{{ view_user.department }}</p>
+                    </div>
+                    {% endif %}
+                    {% if view_user.position %}
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Position</p>
+                        <p class="font-medium text-gray-900">{{ view_user.position }}</p>
+                    </div>
+                    {% endif %}
+                    {% if view_user.employee_id %}
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Employee ID</p>
+                        <p class="font-medium text-gray-900">{{ view_user.employee_id }}</p>
+                    </div>
+                    {% endif %}
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Joined</p>
+                        <p class="font-medium text-gray-900">{{ view_user.date_joined|date:"F d, Y" }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics and Details -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Leave Statistics -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-500">
+                    <p class="text-gray-600 text-sm">Total Requests</p>
+                    <p class="text-2xl font-bold text-gray-800">{{ total_leaves }}</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-green-500">
+                    <p class="text-gray-600 text-sm">Approved</p>
+                    <p class="text-2xl font-bold text-gray-800">{{ approved_leaves }}</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-yellow-500">
+                    <p class="text-gray-600 text-sm">Pending</p>
+                    <p class="text-2xl font-bold text-gray-800">{{ pending_leaves }}</p>
+                </div>
+                <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-red-500">
+                    <p class="text-gray-600 text-sm">Rejected</p>
+                    <p class="text-2xl font-bold text-gray-800">{{ rejected_leaves }}</p>
+                </div>
+            </div>
+
+            <!-- Leave Balances -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-wallet mr-2"></i>Leave Balances
+                </h3>
+                <div class="space-y-3">
+                    {% for balance in leave_balances %}
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-medium text-gray-900">{{ balance.leave_category.name }}</p>
+                            <p class="text-sm text-gray-600">Total: {{ balance.total_days }} days</p>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-lg font-bold text-blue-600">{{ balance.remaining_days }} days</p>
+                            <p class="text-sm text-gray-600">remaining</p>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center py-4">No leave balances found</p>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recent Leave Requests -->
+            <div class="bg-white rounded-lg shadow-md p-6">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-history mr-2"></i>Recent Leave Requests
+                </h3>
+                <div class="space-y-3">
+                    {% for request in leave_requests %}
+                    <div class="border-l-4 {% if request.status == 'approved' %}border-green-500{% elif request.status == 'rejected' %}border-red-500{% elif request.status == 'pending' %}border-yellow-500{% else %}border-gray-500{% endif %} p-4 bg-gray-50 rounded-r">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-semibold text-gray-900">{{ request.leave_category.name }}</h4>
+                            <span class="px-2 py-1 rounded-full text-xs font-semibold
+                                {% if request.status == 'approved' %}bg-green-100 text-green-800
+                                {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                {% elif request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                {{ request.get_status_display }}
+                            </span>
+                        </div>
+                        <p class="text-sm text-gray-600">
+                            <i class="far fa-calendar mr-1"></i>
+                            {{ request.start_date|date:"M d, Y" }} - {{ request.end_date|date:"M d, Y" }}
+                            ({{ request.days_requested }} days)
+                        </p>
+                        <p class="text-sm text-gray-500 mt-1">{{ request.reason|truncatewords:15 }}</p>
+                    </div>
+                    {% empty %}
+                    <p class="text-gray-500 text-center py-4">No leave requests found</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

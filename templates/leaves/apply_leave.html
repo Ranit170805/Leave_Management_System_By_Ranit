@@ -1,0 +1,230 @@
+{% extends 'leaves/base.html' %}
+
+{% block title %}Apply for Leave - Leave Management System{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <div class="max-w-5xl mx-auto">
+        <div class="mb-8">
+            <h1 class="text-3xl font-bold text-gray-900">
+                <i class="fas fa-paper-plane mr-2 text-indigo-600"></i>Apply for Leave
+            </h1>
+            <p class="text-gray-600 mt-2">Submit your leave request and track your balances</p>
+        </div>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Main Form -->
+            <div class="lg:col-span-2">
+    
+                <div class="bg-white rounded-lg shadow-md p-8">
+                    <form method="post" id="leaveForm">
+            {% csrf_token %}
+            
+                        <div class="mb-6">
+                            <label for="{{ form.leave_category.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-list mr-1"></i>Leave Type *
+                            </label>
+                            {{ form.leave_category }}
+                            {% if form.leave_category.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ form.leave_category.errors.0 }}</p>
+                            {% endif %}
+                            <p class="mt-1 text-xs text-gray-500">Select the type of leave you want to apply for</p>
+                        </div>
+            
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                            <div>
+                                <label for="{{ form.start_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-calendar-day mr-1"></i>Start Date *
+                                </label>
+                                {{ form.start_date }}
+                                {% if form.start_date.errors %}
+                                    <p class="mt-1 text-sm text-red-600">{{ form.start_date.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <div>
+                                <label for="{{ form.end_date.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-calendar-check mr-1"></i>End Date *
+                                </label>
+                                {{ form.end_date }}
+                                {% if form.end_date.errors %}
+                                    <p class="mt-1 text-sm text-red-600">{{ form.end_date.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Days Calculator Display -->
+                        <div id="daysDisplay" class="mb-6 hidden">
+                            <div class="bg-indigo-50 border border-indigo-200 rounded-lg p-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-sm font-medium text-indigo-900">Leave Duration</p>
+                                        <p class="text-xs text-indigo-700">Total working days</p>
+                                    </div>
+                                    <div class="text-right">
+                                        <p id="dayCount" class="text-3xl font-bold text-indigo-600">0</p>
+                                        <p class="text-xs text-indigo-700">days</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            
+                        <div class="mb-6">
+                            <label for="{{ form.reason.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                                <i class="fas fa-comment-alt mr-1"></i>Reason *
+                            </label>
+                            {{ form.reason }}
+                            {% if form.reason.errors %}
+                                <p class="mt-1 text-sm text-red-600">{{ form.reason.errors.0 }}</p>
+                            {% endif %}
+                            <p class="mt-1 text-xs text-gray-500">Please provide a detailed reason for your leave request</p>
+                        </div>
+            
+                        {% if form.non_field_errors %}
+                            <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded">
+                                <div class="flex">
+                                    <i class="fas fa-exclamation-circle text-red-500 mt-1 mr-3"></i>
+                                    <div class="text-red-700">{{ form.non_field_errors }}</div>
+                                </div>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="flex items-center justify-between border-t pt-6">
+                            <a href="{% url 'dashboard' %}" class="inline-flex items-center px-4 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-50 transition font-medium">
+                                <i class="fas fa-arrow-left mr-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-medium transition shadow-md hover:shadow-lg">
+                                <i class="fas fa-paper-plane mr-2"></i>Submit Leave Request
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+    
+            <!-- Sidebar: Leave Balance & Tips -->
+            <div class="lg:col-span-1 space-y-6">
+                <!-- Leave Balance Card -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-wallet text-indigo-600 mr-2"></i>
+                        Your Leave Balance
+                    </h3>
+                    
+                    {% if leave_balances %}
+                        <div class="space-y-3">
+                            {% for balance in leave_balances %}
+                            <div class="border-l-4 border-indigo-500 bg-gray-50 p-3 rounded">
+                                <div class="flex justify-between items-center mb-2">
+                                    <p class="font-semibold text-sm text-gray-900">{{ balance.leave_category.name }}</p>
+                                    <span class="text-lg font-bold text-indigo-600">{{ balance.remaining_days }}</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-1.5">
+                                    {% widthratio balance.remaining_days balance.total_days 100 as percentage %}
+                                    <div class="bg-indigo-600 h-1.5 rounded-full" style="width: {{ percentage }}%"></div>
+                                </div>
+                                <p class="text-xs text-gray-600 mt-1">{{ balance.used_days }} used / {{ balance.total_days }} total</p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 text-sm text-center py-4">No leave balances available</p>
+                    {% endif %}
+                    
+                    <a href="{% url 'leave_balance' %}" class="block text-center text-indigo-600 hover:text-indigo-800 mt-4 text-sm font-medium">
+                        View Detailed Balance <i class="fas fa-arrow-right ml-1"></i>
+                    </a>
+                </div>
+                
+                <!-- Tips Card -->
+                <div class="bg-gradient-to-br from-purple-500 to-indigo-600 rounded-lg shadow-md p-6 text-white">
+                    <h3 class="font-bold mb-3 flex items-center">
+                        <i class="fas fa-lightbulb mr-2"></i>
+                        Quick Tips
+                    </h3>
+                    <ul class="space-y-2 text-sm">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                            <span>Apply at least 3 days in advance</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                            <span>Check your leave balance before applying</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                            <span>Provide a detailed reason</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle mr-2 mt-0.5"></i>
+                            <span>Track your request status in My Leaves</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Recent Requests Preview -->
+                <div class="bg-white rounded-lg shadow-md p-6">
+                    <h3 class="font-bold text-gray-900 mb-4 flex items-center">
+                        <i class="fas fa-history text-indigo-600 mr-2"></i>
+                        Recent Requests
+                    </h3>
+                    
+                    {% if recent_requests %}
+                        <div class="space-y-2">
+                            {% for request in recent_requests|slice:":3" %}
+                            <div class="text-sm p-2 bg-gray-50 rounded">
+                                <p class="font-medium text-gray-900">{{ request.leave_category.name }}</p>
+                                <p class="text-xs text-gray-600">{{ request.start_date|date:"M d" }} - {{ request.end_date|date:"M d" }}</p>
+                                <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold mt-1
+                                    {% if request.status == 'approved' %}bg-green-100 text-green-800
+                                    {% elif request.status == 'rejected' %}bg-red-100 text-red-800
+                                    {% elif request.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                    {% else %}bg-gray-100 text-gray-800{% endif %}">
+                                    {{ request.get_status_display }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <a href="{% url 'my_leaves' %}" class="block text-center text-indigo-600 hover:text-indigo-800 mt-4 text-sm font-medium">
+                            View All Requests <i class="fas fa-arrow-right ml-1"></i>
+                        </a>
+                    {% else %}
+                        <p class="text-gray-500 text-sm text-center py-4">No previous requests</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- JavaScript for days calculator -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const startDate = document.querySelector('input[name="start_date"]');
+        const endDate = document.querySelector('input[name="end_date"]');
+        const daysDisplay = document.getElementById('daysDisplay');
+        const dayCount = document.getElementById('dayCount');
+        
+        function calculateDays() {
+            if (startDate.value && endDate.value) {
+                const start = new Date(startDate.value);
+                const end = new Date(endDate.value);
+                
+                if (end >= start) {
+                    const diffTime = Math.abs(end - start);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1;
+                    
+                    dayCount.textContent = diffDays;
+                    daysDisplay.classList.remove('hidden');
+                } else {
+                    daysDisplay.classList.add('hidden');
+                }
+            } else {
+                daysDisplay.classList.add('hidden');
+            }
+        }
+        
+        startDate.addEventListener('change', calculateDays);
+        endDate.addEventListener('change', calculateDays);
+    });
+</script>
+{% endblock %}

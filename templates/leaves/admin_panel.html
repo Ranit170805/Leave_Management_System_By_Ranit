@@ -1,0 +1,181 @@
+{% extends 'leaves/base.html' %}
+
+{% block title %}Admin Panel - Leave Management System{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">
+            <i class="fas fa-shield-alt mr-2 text-indigo-600"></i>Admin Control Panel
+        </h1>
+        <p class="text-gray-600 mt-2">Manage all aspects of the leave management system</p>
+    </div>
+
+    <!-- Admin Sections -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <!-- Employee Management -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+            <div class="bg-gradient-to-r from-blue-500 to-blue-600 p-6 text-white">
+                <i class="fas fa-users text-4xl mb-2"></i>
+                <h2 class="text-xl font-bold">Employee Management</h2>
+                <p class="text-sm text-blue-100 mt-1">Manage employee accounts</p>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'manage_users' %}" class="block px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-md transition text-center font-medium text-blue-700">
+                    <i class="fas fa-list mr-2"></i>View All Employees
+                </a>
+                <a href="{% url 'add_user' %}" class="block px-4 py-3 bg-green-50 hover:bg-green-100 rounded-md transition text-center font-medium text-green-700">
+                    <i class="fas fa-user-plus mr-2"></i>Add New Employee
+                </a>
+                <div class="pt-3 border-t text-sm text-gray-600">
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Add, edit, delete employees</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Activate/deactivate accounts</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Manage permissions</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Requests Management -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+            <div class="bg-gradient-to-r from-green-500 to-green-600 p-6 text-white">
+                <i class="fas fa-calendar-check text-4xl mb-2"></i>
+                <h2 class="text-xl font-bold">Leave Requests</h2>
+                <p class="text-sm text-green-100 mt-1">Approve or reject requests</p>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'admin_leave_requests' %}" class="block px-4 py-3 bg-green-50 hover:bg-green-100 rounded-md transition text-center font-medium text-green-700">
+                    <i class="fas fa-clipboard-list mr-2"></i>View All Requests
+                </a>
+                <a href="{% url 'admin_leave_requests' %}?status=pending" class="block px-4 py-3 bg-yellow-50 hover:bg-yellow-100 rounded-md transition text-center font-medium text-yellow-700">
+                    <i class="fas fa-clock mr-2"></i>Pending Requests
+                </a>
+                <div class="pt-3 border-t text-sm text-gray-600">
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Approve/reject requests</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Add admin comments</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Filter by status</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Categories -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+            <div class="bg-gradient-to-r from-purple-500 to-purple-600 p-6 text-white">
+                <i class="fas fa-cog text-4xl mb-2"></i>
+                <h2 class="text-xl font-bold">Leave Categories</h2>
+                <p class="text-sm text-purple-100 mt-1">Manage leave types</p>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'manage_categories' %}" class="block px-4 py-3 bg-purple-50 hover:bg-purple-100 rounded-md transition text-center font-medium text-purple-700">
+                    <i class="fas fa-list mr-2"></i>View All Categories
+                </a>
+                <a href="{% url 'manage_categories' %}" class="block px-4 py-3 bg-green-50 hover:bg-green-100 rounded-md transition text-center font-medium text-green-700">
+                    <i class="fas fa-plus mr-2"></i>Add New Category
+                </a>
+                <div class="pt-3 border-t text-sm text-gray-600">
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Create leave types</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Set default days</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Activate/deactivate</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reports & Analytics -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+            <div class="bg-gradient-to-r from-orange-500 to-orange-600 p-6 text-white">
+                <i class="fas fa-chart-line text-4xl mb-2"></i>
+                <h2 class="text-xl font-bold">Reports & Analytics</h2>
+                <p class="text-sm text-orange-100 mt-1">View system statistics</p>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'reports' %}" class="block px-4 py-3 bg-orange-50 hover:bg-orange-100 rounded-md transition text-center font-medium text-orange-700">
+                    <i class="fas fa-chart-bar mr-2"></i>View Reports
+                </a>
+                <a href="{% url 'leave_balance' %}" class="block px-4 py-3 bg-indigo-50 hover:bg-indigo-100 rounded-md transition text-center font-medium text-indigo-700">
+                    <i class="fas fa-wallet mr-2"></i>Leave Balances
+                </a>
+                <div class="pt-3 border-t text-sm text-gray-600">
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Usage statistics</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Employee analytics</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Department insights</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Settings -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+            <div class="bg-gradient-to-r from-gray-600 to-gray-700 p-6 text-white">
+                <i class="fas fa-tools text-4xl mb-2"></i>
+                <h2 class="text-xl font-bold">System Settings</h2>
+                <p class="text-sm text-gray-300 mt-1">Configure the system</p>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'dashboard' %}" class="block px-4 py-3 bg-gray-50 hover:bg-gray-100 rounded-md transition text-center font-medium text-gray-700">
+                    <i class="fas fa-home mr-2"></i>Dashboard
+                </a>
+                <a href="{% url 'notifications' %}" class="block px-4 py-3 bg-blue-50 hover:bg-blue-100 rounded-md transition text-center font-medium text-blue-700">
+                    <i class="fas fa-bell mr-2"></i>Notifications
+                </a>
+                <div class="pt-3 border-t text-sm text-gray-600">
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> System overview</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Notifications center</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Quick access</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-xl transition">
+            <div class="bg-gradient-to-r from-red-500 to-red-600 p-6 text-white">
+                <i class="fas fa-bolt text-4xl mb-2"></i>
+                <h2 class="text-xl font-bold">Quick Actions</h2>
+                <p class="text-sm text-red-100 mt-1">Common admin tasks</p>
+            </div>
+            <div class="p-6 space-y-3">
+                <a href="{% url 'add_user' %}" class="block px-4 py-3 bg-green-50 hover:bg-green-100 rounded-md transition text-center font-medium text-green-700">
+                    <i class="fas fa-user-plus mr-2"></i>Add Employee
+                </a>
+                <a href="{% url 'admin_leave_requests' %}?status=pending" class="block px-4 py-3 bg-yellow-50 hover:bg-yellow-100 rounded-md transition text-center font-medium text-yellow-700">
+                    <i class="fas fa-tasks mr-2"></i>Review Pending
+                </a>
+                <div class="pt-3 border-t text-sm text-gray-600">
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Fast access</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Common tasks</p>
+                    <p><i class="fas fa-check-circle text-green-500 mr-1"></i> Time-saving shortcuts</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Section -->
+    <div class="mt-8 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-lg shadow-md p-6 text-white">
+        <div class="flex items-start">
+            <i class="fas fa-info-circle text-3xl mr-4"></i>
+            <div>
+                <h3 class="text-xl font-bold mb-2">Admin Panel Guide</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <h4 class="font-semibold mb-2">Employee Management</h4>
+                        <ul class="space-y-1 text-indigo-100">
+                            <li>• Add new employees with complete profiles</li>
+                            <li>• Edit employee information and permissions</li>
+                            <li>• Deactivate/activate employee accounts</li>
+                            <li>• View detailed employee profiles</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold mb-2">Leave Management</h4>
+                        <ul class="space-y-1 text-indigo-100">
+                            <li>• Review and approve leave requests</li>
+                            <li>• Add comments for rejected requests</li>
+                            <li>• Filter requests by status or employee</li>
+                            <li>• Track leave balances across the system</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

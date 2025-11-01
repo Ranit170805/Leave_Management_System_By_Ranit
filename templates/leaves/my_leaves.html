@@ -1,0 +1,180 @@
+{% extends 'leaves/base.html' %}
+
+{% block title %}My Leave Requests - Leave Management System{% endblock %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8">
+    <!-- Header -->
+    <div class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">
+            <i class="fas fa-list-alt mr-2 text-indigo-600"></i>My Leave Requests
+        </h1>
+        <p class="text-gray-600 mt-2">View and manage your leave requests</p>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-blue-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-xs font-medium">Total Requests</p>
+                    <p class="text-2xl font-bold text-gray-900">{{ total_count }}</p>
+                </div>
+                <i class="fas fa-clipboard-list text-blue-500 text-2xl"></i>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-yellow-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-xs font-medium">Pending</p>
+                    <p class="text-2xl font-bold text-yellow-600">{{ pending_count }}</p>
+                </div>
+                <i class="fas fa-clock text-yellow-500 text-2xl"></i>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-green-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-xs font-medium">Approved</p>
+                    <p class="text-2xl font-bold text-green-600">{{ approved_count }}</p>
+                </div>
+                <i class="fas fa-check-circle text-green-500 text-2xl"></i>
+            </div>
+        </div>
+        <div class="bg-white rounded-lg shadow-md p-4 border-l-4 border-red-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-gray-600 text-xs font-medium">Rejected</p>
+                    <p class="text-2xl font-bold text-red-600">{{ rejected_count }}</p>
+                </div>
+                <i class="fas fa-times-circle text-red-500 text-2xl"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters and Actions -->
+    <div class="bg-white rounded-lg shadow-md p-6 mb-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between space-y-4 md:space-y-0">
+            <a href="{% url 'apply_leave' %}" class="inline-flex items-center px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-medium transition">
+                <i class="fas fa-plus mr-2"></i>
+                Apply for New Leave
+            </a>
+
+            <!-- Filters -->
+            <form method="get" class="flex flex-col md:flex-row gap-2">
+                <select name="status" class="px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-indigo-500">
+                    <option value="">All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+                
+                <button type="submit" class="px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-md font-medium transition">
+                    <i class="fas fa-filter mr-1"></i>Filter
+                </button>
+                
+                <a href="{% url 'my_leaves' %}" class="px-4 py-2 bg-gray-400 hover:bg-gray-500 text-white rounded-md font-medium transition text-center">
+                    <i class="fas fa-redo mr-1"></i>Reset
+                </a>
+            </form>
+        </div>
+    </div>
+
+    <!-- Leave Requests List -->
+    <div class="space-y-4">
+        {% if leaves %}
+            {% for leave in leaves %}
+            <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition">
+                <div class="p-6">
+                    <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                        <!-- Leave Info -->
+                        <div class="flex-1">
+                            <div class="flex items-center mb-2">
+                                <div class="flex-shrink-0 mr-4">
+                                    <div class="w-12 h-12 rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold">
+                                        <i class="fas fa-calendar-alt"></i>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-900">{{ leave.leave_category.name }}</h3>
+                                    <p class="text-sm text-gray-600">
+                                        <i class="fas fa-calendar mr-1"></i>
+                                        {{ leave.start_date|date:"M d, Y" }} - {{ leave.end_date|date:"M d, Y" }}
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-3 space-y-2">
+                                <div class="flex items-center text-sm text-gray-700">
+                                    <i class="fas fa-clock w-5 text-gray-400"></i>
+                                    <span class="font-medium">Duration:</span>
+                                    <span class="ml-1">{{ leave.days_requested }} day{{ leave.days_requested|pluralize }}</span>
+                                </div>
+                                
+                                <div class="flex items-start text-sm text-gray-700">
+                                    <i class="fas fa-comment-alt w-5 text-gray-400 mt-0.5"></i>
+                                    <span class="font-medium">Reason:</span>
+                                    <span class="ml-1">{{ leave.reason|truncatewords:20 }}</span>
+                                </div>
+                                
+                                <div class="flex items-center text-sm text-gray-700">
+                                    <i class="fas fa-history w-5 text-gray-400"></i>
+                                    <span class="font-medium">Submitted:</span>
+                                    <span class="ml-1">{{ leave.created_at|date:"M d, Y h:i A" }}</span>
+                                </div>
+                                
+                                {% if leave.admin_comment %}
+                                <div class="flex items-start text-sm text-gray-700 mt-2 p-2 bg-gray-50 rounded">
+                                    <i class="fas fa-user-shield w-5 text-gray-400 mt-0.5"></i>
+                                    <span class="font-medium">Admin Comment:</span>
+                                    <span class="ml-1 italic">{{ leave.admin_comment }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <!-- Status and Actions -->
+                        <div class="mt-4 md:mt-0 md:ml-6 flex flex-col items-end space-y-3">
+                            <!-- Status Badge -->
+                            <span class="px-4 py-2 rounded-full text-sm font-semibold
+                                {% if leave.status == 'approved' %}bg-green-100 text-green-800
+                                {% elif leave.status == 'rejected' %}bg-red-100 text-red-800
+                                {% elif leave.status == 'pending' %}bg-yellow-100 text-yellow-800
+                                {% elif leave.status == 'cancelled' %}bg-gray-100 text-gray-800
+                                {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                {% if leave.status == 'approved' %}<i class="fas fa-check-circle mr-1"></i>
+                                {% elif leave.status == 'rejected' %}<i class="fas fa-times-circle mr-1"></i>
+                                {% elif leave.status == 'pending' %}<i class="fas fa-clock mr-1"></i>
+                                {% elif leave.status == 'cancelled' %}<i class="fas fa-ban mr-1"></i>
+                                {% endif %}
+                                {{ leave.get_status_display }}
+                            </span>
+
+                            <!-- Actions -->
+                            {% if leave.status == 'pending' %}
+                            <form method="post" action="{% url 'cancel_leave' leave.pk %}" onsubmit="return confirm('Are you sure you want to cancel this leave request?');">
+                                {% csrf_token %}
+                                <button type="submit" class="px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-sm rounded-md font-medium transition">
+                                    <i class="fas fa-ban mr-1"></i>Cancel Request
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="bg-white rounded-lg shadow-md p-12 text-center">
+                <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                <h3 class="text-xl font-semibold text-gray-700 mb-2">No Leave Requests Found</h3>
+                <p class="text-gray-500 mb-6">You haven't submitted any leave requests yet.</p>
+                <a href="{% url 'apply_leave' %}" class="inline-flex items-center px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-md font-medium transition">
+                    <i class="fas fa-plus mr-2"></i>Apply for Leave
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
